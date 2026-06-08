@@ -1,0 +1,69 @@
+import os
+import sys
+from google import genai
+from google.genai import types
+
+def main():
+    # 1. Check for the API Key
+    # To run this, you must set an environment variable named GEMINI_API_KEY
+    if not os.environ.get("GEMINI_API_KEY"):
+        print("❌ Error: GEMINI_API_KEY environment variable not found.")
+        print("Please set your API key before running the script.")
+        print("Example (Windows CMD): set GEMINI_API_KEY=your_key_here")
+        print("Example (Linux/Mac/Git Bash): export GEMINI_API_KEY='your_key_here'")
+        sys.exit(1)
+
+    # 2. Initialize the AI Client
+    client = genai.Client()
+
+    # 3. Give your AI a personality (System Instructions)
+    # This forces the AI to behave like a helpful, hard-working knowledge expert.
+    config = types.GenerateContentConfig(
+        system_instruction=(
+            "You are a highly intelligent, hardworking, and polite AI knowledge assistant. "
+            "Your goal is to help the user learn. When they ask about sports like cricket, "
+            "explain player stats, history, and achievements clearly. Keep your answers "
+            "accurate, engaging, and easy to understand."
+        ),
+        temperature=0.7, # Makes the responses natural and conversational
+    )
+
+    print("====================================================")
+    print("🤖 Custom Knowledge AI Loaded & Ready!")
+    print("Ask me anything (e.g., 'Tell me about MS Dhoni's career')")
+    print("Type 'exit' or 'quit' to close the program.")
+    print("====================================================\n")
+
+    # 4. Start the continuous chat loop
+    while True:
+        try:
+            user_input = input("👤 You: ")
+            
+            # Check for exit command
+            if user_input.lower().strip() in ['exit', 'quit']:
+                print("\n🤖 AI: Goodbye! Keep learning and working hard!")
+                break
+                
+            # Ignore empty inputs
+            if not user_input.strip():
+                continue
+                
+            print("\n🤖 AI is thinking...", end="\r")
+
+            # Generate the response using gemini-2.5-flash (fast and smart)
+            response = client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=user_input,
+                config=config
+            )
+            
+            # Clear the 'thinking' text and print the actual response
+            print(" " * 20, end="\r") 
+            print(f"🤖 AI: {response.text}\n")
+            print("-" * 50)
+
+        except Exception as e:
+            print(f"\n❌ An error occurred: {e}\n")
+
+if __name__ == "__main__":
+    main()
